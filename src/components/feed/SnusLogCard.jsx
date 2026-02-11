@@ -26,7 +26,13 @@ export default function SnusLogCard({ log, profile, showLocation, isOwn }) {
           </div>
         </div>
         {log.strength_mg && (
-          <div className="flex items-center gap-1 bg-amber-500/10 text-amber-400 px-2 py-1 rounded-lg">
+          <div className={`flex items-center gap-1 px-2 py-1 rounded-lg ${
+            log.strength_mg >= 9 
+              ? 'bg-red-500/10 text-red-400' 
+              : log.strength_mg > 3 
+              ? 'bg-amber-500/10 text-amber-400' 
+              : 'bg-green-500/10 text-green-400'
+          }`}>
             <Zap className="w-3 h-3" />
             <span className="text-xs font-semibold">{log.strength_mg}mg</span>
           </div>
