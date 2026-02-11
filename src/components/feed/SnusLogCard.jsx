@@ -3,6 +3,42 @@ import { MapPin, Zap, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import moment from 'moment';
 
+const getFlavorEmoji = (flavor) => {
+  if (!flavor) return '🍃';
+  const flavorLower = flavor.toLowerCase();
+  
+  // Mint variations
+  if (flavorLower.includes('peppermint')) return '🍬';
+  if (flavorLower.includes('mint') || flavorLower.includes('menthol')) return '🍃';
+  
+  // Fruits
+  if (flavorLower.includes('berry') || flavorLower.includes('berries')) return '🫐';
+  if (flavorLower.includes('strawberry')) return '🍓';
+  if (flavorLower.includes('raspberry')) return '🍇';
+  if (flavorLower.includes('blueberry')) return '🫐';
+  if (flavorLower.includes('cherry')) return '🍒';
+  if (flavorLower.includes('apple')) return '🍏';
+  if (flavorLower.includes('peach')) return '🍑';
+  if (flavorLower.includes('citrus') || flavorLower.includes('lemon')) return '🍋';
+  if (flavorLower.includes('lime')) return '🍋';
+  if (flavorLower.includes('orange')) return '🍊';
+  if (flavorLower.includes('grape')) return '🍇';
+  if (flavorLower.includes('watermelon')) return '🍉';
+  if (flavorLower.includes('mango')) return '🥭';
+  if (flavorLower.includes('pineapple')) return '🍍';
+  if (flavorLower.includes('banana')) return '🍌';
+  
+  // Other flavors
+  if (flavorLower.includes('coffee') || flavorLower.includes('espresso')) return '☕';
+  if (flavorLower.includes('cola') || flavorLower.includes('coke')) return '🥤';
+  if (flavorLower.includes('vanilla')) return '🍦';
+  if (flavorLower.includes('chocolate')) return '🍫';
+  if (flavorLower.includes('caramel')) return '🍮';
+  if (flavorLower.includes('cinnamon')) return '🌰';
+  
+  return '🍃'; // Default
+};
+
 export default function SnusLogCard({ log, profile, showLocation, isOwn }) {
   return (
     <motion.div
@@ -43,7 +79,7 @@ export default function SnusLogCard({ log, profile, showLocation, isOwn }) {
         <p className="text-white text-lg font-medium">{log.brand}</p>
         
         {log.flavor && (
-          <p className="text-zinc-400 text-sm">🍃 {log.flavor}</p>
+          <p className="text-zinc-400 text-sm">{getFlavorEmoji(log.flavor)} {log.flavor}</p>
         )}
 
         {showLocation && log.city && (

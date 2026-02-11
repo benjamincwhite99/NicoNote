@@ -52,7 +52,7 @@ export default function UsernameSetup({ user, onComplete }) {
           <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-emerald-500/20">
             <Sparkles className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-white mb-2">Welcome to SnusBuddy</h1>
+          <h1 className="text-2xl font-bold text-white mb-2">Welcome to NicoNote</h1>
           <p className="text-zinc-400 text-sm">Choose a unique username to get started</p>
         </div>
 

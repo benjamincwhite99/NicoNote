@@ -135,7 +135,7 @@ export default function Feed() {
           <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
-          <h1 className="text-xl font-bold text-white">SnusBuddy</h1>
+          <h1 className="text-xl font-bold text-white">NicoNote</h1>
         </div>
       </header>
 
