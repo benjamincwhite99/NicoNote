@@ -34,10 +34,7 @@ export default function SnusLogCard({ log, profile, showLocation, isOwn }) {
       </div>
 
       <div className="space-y-2">
-        <div>
-          <p className="text-emerald-400 font-semibold">{log.brand}</p>
-          <p className="text-white text-lg">{log.product}</p>
-        </div>
+        <p className="text-white text-lg font-medium">{log.brand}</p>
         
         {log.flavor && (
           <p className="text-zinc-400 text-sm">🍃 {log.flavor}</p>

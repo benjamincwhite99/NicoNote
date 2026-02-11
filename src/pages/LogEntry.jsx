@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Loader2, MapPin, Sparkles, Check } from 'lucide-react';
+import { Loader2, MapPin, Sparkles, Check, History, Zap } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 
@@ -23,7 +24,6 @@ export default function LogEntry() {
 
   const [formData, setFormData] = useState({
     brand: '',
-    product: '',
     strength_mg: '',
     flavor: '',
     city: '',
@@ -45,6 +45,32 @@ export default function LogEntry() {
     };
     init();
   }, []);
+
+  // Get recent unique snus entries for quick relog
+  const { data: recentSnus = [] } = useQuery({
+    queryKey: ['recent-snus', user?.id],
+    queryFn: async () => {
+      const logs = await base44.entities.SnusLog.filter({ user_id: user.id }, '-created_date', 50);
+      // Get unique combinations of brand + strength + flavor
+      const seen = new Set();
+      return logs.filter(log => {
+        const key = `${log.brand}-${log.strength_mg || ''}-${log.flavor || ''}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }).slice(0, 5);
+    },
+    enabled: !!user
+  });
+
+  const handleQuickLog = (log) => {
+    setFormData({
+      ...formData,
+      brand: log.brand,
+      strength_mg: log.strength_mg?.toString() || '',
+      flavor: log.flavor || ''
+    });
+  };
 
   const handleLocationToggle = async (checked) => {
     setIncludeLocation(checked);
@@ -78,8 +104,8 @@ export default function LogEntry() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.brand || !formData.product) {
-      toast.error('Please fill in brand and product');
+    if (!formData.brand) {
+      toast.error('Please fill in the snus name');
       return;
     }
 
@@ -88,7 +114,6 @@ export default function LogEntry() {
     await base44.entities.SnusLog.create({
       user_id: user.id,
       brand: formData.brand,
-      product: formData.product,
       strength_mg: formData.strength_mg ? parseFloat(formData.strength_mg) : null,
       flavor: formData.flavor || null,
       city: includeLocation ? formData.city : null,
@@ -123,6 +148,42 @@ export default function LogEntry() {
       </header>
 
       <main className="max-w-lg mx-auto px-4 py-6">
+        {/* Quick Relog Section */}
+        {recentSnus.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-6"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <History className="w-4 h-4 text-zinc-400" />
+              <span className="text-zinc-400 text-sm font-medium">Quick Relog</span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4">
+              {recentSnus.map((log, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => handleQuickLog(log)}
+                  className="flex-shrink-0 bg-zinc-900/80 border border-zinc-800 hover:border-emerald-500/50 rounded-xl px-3 py-2 text-left transition-all"
+                >
+                  <p className="text-white text-sm font-medium truncate max-w-[140px]">{log.brand}</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    {log.strength_mg && (
+                      <span className="flex items-center gap-1 text-amber-400 text-xs">
+                        <Zap className="w-3 h-3" />{log.strength_mg}mg
+                      </span>
+                    )}
+                    {log.flavor && (
+                      <span className="text-zinc-500 text-xs truncate max-w-[80px]">{log.flavor}</span>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
         <motion.form
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -130,21 +191,11 @@ export default function LogEntry() {
           className="space-y-5"
         >
           <div className="space-y-2">
-            <Label className="text-zinc-300">Brand *</Label>
+            <Label className="text-zinc-300">Snus *</Label>
             <Input
               value={formData.brand}
               onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-              placeholder="e.g., VELO, ZYN, Siberia"
-              className="bg-zinc-900 border-zinc-800 text-white placeholder:text-zinc-600 h-12 rounded-xl"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-zinc-300">Product *</Label>
-            <Input
-              value={formData.product}
-              onChange={(e) => setFormData({ ...formData, product: e.target.value })}
-              placeholder="e.g., Arctic Mint Strong"
+              placeholder="e.g., VELO Arctic Mint Strong"
               className="bg-zinc-900 border-zinc-800 text-white placeholder:text-zinc-600 h-12 rounded-xl"
             />
           </div>
