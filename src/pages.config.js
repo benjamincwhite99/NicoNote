@@ -47,8 +47,20 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
+import Feed from './pages/Feed';
+import LogEntry from './pages/LogEntry';
+import Friends from './pages/Friends';
+import Profile from './pages/Profile';
 
-export const pagesConfig = {
-	Pages: {}
+
+export const PAGES = {
+    "Feed": Feed,
+    "LogEntry": LogEntry,
+    "Friends": Friends,
+    "Profile": Profile,
 }
 
+export const pagesConfig = {
+    mainPage: "Feed",
+    Pages: PAGES,
+};
