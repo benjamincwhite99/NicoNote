@@ -13,11 +13,18 @@ const TAB_PAGES = ['Feed', 'LogEntry', 'Friends', 'Profile'];
 export default function TabNavigator() {
   const location = useLocation();
   const [direction, setDirection] = useState(0);
+  const [cachedPages, setCachedPages] = useState({});
   const previousPath = useRef(location.pathname);
+  const scrollPositions = useRef({});
 
   useEffect(() => {
     const currentPage = location.pathname.substring(1) || 'Feed';
     const prevPage = previousPath.current.substring(1) || 'Feed';
+    
+    // Save scroll position for previous page
+    if (TAB_PAGES.includes(prevPage)) {
+      scrollPositions.current[prevPage] = window.scrollY;
+    }
     
     const currentIndex = TAB_PAGES.indexOf(currentPage);
     const prevIndex = TAB_PAGES.indexOf(prevPage);
@@ -29,7 +36,25 @@ export default function TabNavigator() {
     }
     
     previousPath.current = location.pathname;
+
+    // Restore scroll position after a short delay to allow render
+    if (TAB_PAGES.includes(currentPage)) {
+      setTimeout(() => {
+        const savedPosition = scrollPositions.current[currentPage] || 0;
+        window.scrollTo(0, savedPosition);
+      }, 0);
+    }
   }, [location.pathname]);
+
+  useEffect(() => {
+    // Pre-cache all tab pages on mount
+    setCachedPages({
+      Feed: <Feed />,
+      LogEntry: <LogEntry />,
+      Friends: <Friends />,
+      Profile: <Profile />
+    });
+  }, []);
 
   const currentPage = location.pathname.substring(1) || 'Feed';
   const isTabPage = TAB_PAGES.includes(currentPage);
@@ -51,84 +76,48 @@ export default function TabNavigator() {
 
   return (
     <>
-      <AnimatePresence mode="wait" custom={direction}>
-        <Routes location={location} key={location.pathname}>
-          <Route path="/" element={<Navigate to="/Feed" replace />} />
-          <Route
-            path="/Feed"
-            element={
-              <motion.div
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ type: 'tween', duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-              >
-                <Feed />
-              </motion.div>
-            }
-          />
-          <Route
-            path="/LogEntry"
-            element={
-              <motion.div
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ type: 'tween', duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-              >
-                <LogEntry />
-              </motion.div>
-            }
-          />
-          <Route
-            path="/Friends"
-            element={
-              <motion.div
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ type: 'tween', duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-              >
-                <Friends />
-              </motion.div>
-            }
-          />
-          <Route
-            path="/Profile"
-            element={
-              <motion.div
-                custom={direction}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ type: 'tween', duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-              >
-                <Profile />
-              </motion.div>
-            }
-          />
-          <Route
-            path="/Statistics"
-            element={
-              <motion.div
-                initial={{ x: '100%', opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: '100%', opacity: 0 }}
-                transition={{ type: 'tween', duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-              >
-                <Statistics />
-              </motion.div>
-            }
-          />
-        </Routes>
-      </AnimatePresence>
+      <div className="relative">
+        {/* Cached tab pages - keep mounted but hidden */}
+        {Object.keys(cachedPages).map((pageName) => (
+          <div
+            key={pageName}
+            style={{
+              display: currentPage === pageName ? 'block' : 'none',
+              position: currentPage === pageName ? 'relative' : 'absolute',
+              width: '100%',
+              top: 0,
+              left: 0
+            }}
+          >
+            {cachedPages[pageName]}
+          </div>
+        ))}
+
+        {/* Non-tab pages with animations */}
+        {!isTabPage && (
+          <AnimatePresence mode="wait" custom={direction}>
+            <Routes location={location} key={location.pathname}>
+              <Route
+                path="/Statistics"
+                element={
+                  <motion.div
+                    initial={{ x: '100%', opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    exit={{ x: '100%', opacity: 0 }}
+                    transition={{ type: 'tween', duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+                  >
+                    <Statistics />
+                  </motion.div>
+                }
+              />
+            </Routes>
+          </AnimatePresence>
+        )}
+      </div>
+
+      {/* Redirect handling */}
+      {location.pathname === '/' && <Navigate to="/Feed" replace />}
+
       {isTabPage && <BottomNav currentPage={currentPage} />}
     </>
   );

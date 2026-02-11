@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { Loader2, ArrowLeft, TrendingUp, Zap, PieChart, Calendar } from 'lucide-react';
+import { Loader2, TrendingUp, Zap, PieChart, Calendar } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, PieChart as RePieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import moment from 'moment';
+import Header from '@/components/common/Header';
 
 export default function Statistics() {
-  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -113,17 +112,7 @@ export default function Statistics() {
 
   return (
     <div className="min-h-screen bg-zinc-950 pb-8">
-      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/50 px-4 py-4" style={{ paddingTop: `calc(env(safe-area-inset-top) + 1rem)` }}>
-        <div className="max-w-4xl mx-auto flex items-center gap-3">
-          <button
-            onClick={() => navigate(-1)}
-            className="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-all select-none"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h1 className="text-xl font-bold text-white">Statistics</h1>
-        </div>
-      </header>
+      <Header title="Statistics" />
 
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-6">
         {logs.length === 0 ? (
