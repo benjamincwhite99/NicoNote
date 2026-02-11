@@ -4,7 +4,18 @@ import { useQuery } from '@tanstack/react-query';
 import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Loader2, MapPin, LogOut, Sparkles, Hash, Calendar } from 'lucide-react';
+import { Loader2, MapPin, LogOut, Sparkles, Hash, Calendar, Trash2, AlertTriangle } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { motion } from 'framer-motion';
 import moment from 'moment';
 import { toast } from 'sonner';
@@ -14,6 +25,7 @@ export default function Profile() {
   const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     const init = async () => {
@@ -61,6 +73,31 @@ export default function Profile() {
     base44.auth.logout();
   };
 
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    
+    // Delete all user's snus logs
+    const userLogs = await base44.entities.SnusLog.filter({ user_id: user.id });
+    for (const log of userLogs) {
+      await base44.entities.SnusLog.delete(log.id);
+    }
+    
+    // Delete all friend requests involving user
+    const sentRequests = await base44.entities.FriendRequest.filter({ from_user_id: user.id });
+    const receivedRequests = await base44.entities.FriendRequest.filter({ to_user_id: user.id });
+    for (const req of [...sentRequests, ...receivedRequests]) {
+      await base44.entities.FriendRequest.delete(req.id);
+    }
+    
+    // Delete user profile
+    if (userProfile) {
+      await base44.entities.UserProfile.delete(userProfile.id);
+    }
+    
+    toast.success('Account deleted');
+    base44.auth.logout();
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
@@ -71,7 +108,7 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-zinc-950 pb-24">
-      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/50 px-4 py-4">
+      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/50 px-4 py-4" style={{ paddingTop: `calc(env(safe-area-inset-top) + 1rem)` }}>
         <div className="max-w-lg mx-auto">
           <h1 className="text-xl font-bold text-white">Profile</h1>
         </div>
@@ -179,11 +216,56 @@ export default function Profile() {
           <Button
             onClick={handleLogout}
             variant="ghost"
-            className="w-full h-12 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl"
+            className="w-full h-12 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-xl select-none"
           >
             <LogOut className="w-5 h-5 mr-2" />
             Sign Out
           </Button>
+        </motion.div>
+
+        {/* Delete Account */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="pt-4 border-t border-zinc-800/50"
+        >
+          <h3 className="text-zinc-500 text-sm font-medium px-1 mb-3">Danger Zone</h3>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                className="w-full h-12 text-red-500 hover:text-red-400 hover:bg-red-500/10 rounded-xl border border-red-500/20 select-none"
+              >
+                <Trash2 className="w-5 h-5 mr-2" />
+                Delete Account
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="bg-zinc-900 border-zinc-800">
+              <AlertDialogHeader>
+                <AlertDialogTitle className="text-white flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 text-red-500" />
+                  Delete Account?
+                </AlertDialogTitle>
+                <AlertDialogDescription className="text-zinc-400">
+                  This will permanently delete your account, all your snus logs, and remove you from all friend lists. This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="bg-zinc-800 border-zinc-700 text-zinc-300 hover:bg-zinc-700 hover:text-white select-none">
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDeleteAccount}
+                  disabled={deleting}
+                  className="bg-red-600 hover:bg-red-700 text-white select-none"
+                >
+                  {deleting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                  Delete Everything
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </motion.div>
       </main>
 

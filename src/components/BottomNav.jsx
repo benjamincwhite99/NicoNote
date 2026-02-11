@@ -22,12 +22,12 @@ export default function BottomNav({ currentPage }) {
               key={item.page}
               to={createPageUrl(item.page)}
               className={cn(
-                "flex flex-col items-center justify-center w-16 h-full transition-all duration-200",
+                "flex flex-col items-center justify-center w-16 h-full transition-all duration-200 select-none",
                 isActive ? "text-emerald-400" : "text-zinc-500 hover:text-zinc-300"
               )}
             >
               <item.icon className={cn("w-6 h-6", isActive && "scale-110")} strokeWidth={isActive ? 2.5 : 2} />
-              <span className="text-[10px] mt-1 font-medium">{item.name}</span>
+              <span className="text-[10px] mt-1 font-medium select-none">{item.name}</span>
             </Link>
           );
         })}

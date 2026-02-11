@@ -141,7 +141,7 @@ export default function Friends() {
 
   return (
     <div className="min-h-screen bg-zinc-950 pb-24">
-      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/50 px-4 py-4">
+      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/50 px-4 py-4" style={{ paddingTop: `calc(env(safe-area-inset-top) + 1rem)` }}>
         <div className="max-w-lg mx-auto">
           <h1 className="text-xl font-bold text-white">Friends</h1>
         </div>
@@ -169,7 +169,7 @@ export default function Friends() {
             <Button
               onClick={handleSendRequest}
               disabled={sending || !searchUsername.trim()}
-              className="h-10 px-4 bg-emerald-500 hover:bg-emerald-600 rounded-xl"
+              className="h-10 px-4 bg-emerald-500 hover:bg-emerald-600 rounded-xl select-none"
             >
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
             </Button>

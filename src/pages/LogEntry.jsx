@@ -141,7 +141,7 @@ export default function LogEntry() {
 
   return (
     <div className="min-h-screen bg-zinc-950 pb-24">
-      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/50 px-4 py-4">
+      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/50 px-4 py-4" style={{ paddingTop: `calc(env(safe-area-inset-top) + 1rem)` }}>
         <div className="max-w-lg mx-auto">
           <h1 className="text-xl font-bold text-white">Log Snus</h1>
         </div>
@@ -165,7 +165,7 @@ export default function LogEntry() {
                   key={i}
                   type="button"
                   onClick={() => handleQuickLog(log)}
-                  className="flex-shrink-0 bg-zinc-900/80 border border-zinc-800 hover:border-emerald-500/50 rounded-xl px-3 py-2 text-left transition-all"
+                  className="flex-shrink-0 bg-zinc-900/80 border border-zinc-800 hover:border-emerald-500/50 rounded-xl px-3 py-2 text-left transition-all select-none"
                 >
                   <p className="text-white text-sm font-medium truncate max-w-[140px]">{log.brand}</p>
                   <div className="flex items-center gap-2 mt-1">
@@ -264,7 +264,7 @@ export default function LogEntry() {
           <Button
             type="submit"
             disabled={submitting}
-            className="w-full h-12 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold rounded-xl"
+            className="w-full h-12 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold rounded-xl select-none"
           >
             {submitting ? (
               <Loader2 className="w-5 h-5 animate-spin" />

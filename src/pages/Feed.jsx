@@ -1,16 +1,58 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import BottomNav from '@/components/BottomNav';
 import UsernameSetup from '@/components/UsernameSetup';
 import SnusLogCard from '@/components/feed/SnusLogCard';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Feed() {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  
+  // Pull to refresh state
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const touchStartY = useRef(0);
+  const containerRef = useRef(null);
+  const PULL_THRESHOLD = 80;
+
+  const handleTouchStart = useCallback((e) => {
+    if (containerRef.current?.scrollTop === 0) {
+      touchStartY.current = e.touches[0].clientY;
+    }
+  }, []);
+
+  const handleTouchMove = useCallback((e) => {
+    if (containerRef.current?.scrollTop === 0 && !isRefreshing) {
+      const currentY = e.touches[0].clientY;
+      const diff = currentY - touchStartY.current;
+      if (diff > 0) {
+        setPullDistance(Math.min(diff * 0.5, 120));
+      }
+    }
+  }, [isRefreshing]);
+
+  const handleTouchEnd = useCallback(async () => {
+    if (pullDistance >= PULL_THRESHOLD && !isRefreshing) {
+      setIsRefreshing(true);
+      setPullDistance(PULL_THRESHOLD);
+      
+      await queryClient.invalidateQueries(['feed-logs']);
+      await queryClient.invalidateQueries(['friendships']);
+      await queryClient.invalidateQueries(['profiles']);
+      
+      setTimeout(() => {
+        setIsRefreshing(false);
+        setPullDistance(0);
+      }, 500);
+    } else {
+      setPullDistance(0);
+    }
+  }, [pullDistance, isRefreshing, queryClient]);
 
   useEffect(() => {
     const init = async () => {
@@ -81,8 +123,14 @@ export default function Feed() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 pb-20">
-      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/50 px-4 py-4">
+    <div 
+      ref={containerRef}
+      className="min-h-screen bg-zinc-950 pb-20 overflow-auto"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      <header className="sticky top-0 z-40 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/50 px-4 py-4" style={{ paddingTop: `calc(env(safe-area-inset-top) + 1rem)` }}>
         <div className="max-w-lg mx-auto flex items-center gap-2">
           <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-white" />
@@ -90,6 +138,17 @@ export default function Feed() {
           <h1 className="text-xl font-bold text-white">SnusBuddy</h1>
         </div>
       </header>
+
+      {/* Pull to refresh indicator */}
+      <div 
+        className="flex justify-center items-center overflow-hidden transition-all duration-200"
+        style={{ height: pullDistance }}
+      >
+        <RefreshCw 
+          className={`w-6 h-6 text-emerald-400 transition-transform ${isRefreshing ? 'animate-spin' : ''}`}
+          style={{ transform: `rotate(${pullDistance * 2}deg)` }}
+        />
+      </div>
 
       <main className="max-w-lg mx-auto px-4 py-4">
         {logsLoading ? (
