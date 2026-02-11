@@ -7,6 +7,7 @@ import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Loader2, MapPin, LogOut, Sparkles, Hash, Calendar, Trash2, AlertTriangle, BarChart3 } from 'lucide-react';
+import RankBadge from '@/components/profile/RankBadge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -130,6 +131,10 @@ export default function Profile() {
           </div>
           <h2 className="text-xl font-bold text-white mb-1">@{userProfile?.username}</h2>
           <p className="text-zinc-500 text-sm">{user?.email}</p>
+
+          <div className="flex justify-center mt-4">
+            <RankBadge logCount={logs.length} size="large" />
+          </div>
 
           <div className="flex justify-center gap-8 mt-6">
             <div className="text-center">
