@@ -2,14 +2,45 @@ import React from 'react';
 import { Award } from 'lucide-react';
 
 const getRankInfo = (logCount) => {
-  if (logCount >= 200) {
+  if (logCount >= 1000) {
+    return {
+      rank: 'Grandmaster',
+      color: 'from-purple-500 to-pink-500',
+      textColor: 'text-purple-400',
+      bgColor: 'bg-purple-500/10',
+      borderColor: 'border-purple-500/30',
+      emoji: '👑',
+      nextMilestone: null
+    };
+  } else if (logCount >= 800) {
+    return {
+      rank: 'Diamond',
+      color: 'from-cyan-400 to-blue-500',
+      textColor: 'text-cyan-400',
+      bgColor: 'bg-cyan-500/10',
+      borderColor: 'border-cyan-500/30',
+      emoji: '💎',
+      nextMilestone: { tier: 'Grandmaster', count: 1000 - logCount }
+    };
+  } else if (logCount >= 400) {
+    return {
+      rank: 'Platinum',
+      color: 'from-indigo-400 to-purple-500',
+      textColor: 'text-indigo-400',
+      bgColor: 'bg-indigo-500/10',
+      borderColor: 'border-indigo-500/30',
+      emoji: '💠',
+      nextMilestone: { tier: 'Diamond', count: 800 - logCount }
+    };
+  } else if (logCount >= 200) {
     return {
       rank: 'Gold',
       color: 'from-yellow-400 to-amber-500',
       textColor: 'text-yellow-400',
       bgColor: 'bg-yellow-500/10',
       borderColor: 'border-yellow-500/30',
-      emoji: '🥇'
+      emoji: '🥇',
+      nextMilestone: { tier: 'Platinum', count: 400 - logCount }
     };
   } else if (logCount >= 20) {
     return {
@@ -18,7 +49,8 @@ const getRankInfo = (logCount) => {
       textColor: 'text-slate-300',
       bgColor: 'bg-slate-400/10',
       borderColor: 'border-slate-400/30',
-      emoji: '🥈'
+      emoji: '🥈',
+      nextMilestone: { tier: 'Gold', count: 200 - logCount }
     };
   } else {
     return {
@@ -27,7 +59,8 @@ const getRankInfo = (logCount) => {
       textColor: 'text-orange-400',
       bgColor: 'bg-orange-500/10',
       borderColor: 'border-orange-500/30',
-      emoji: '🥉'
+      emoji: '🥉',
+      nextMilestone: { tier: 'Silver', count: 20 - logCount }
     };
   }
 };
@@ -42,7 +75,7 @@ export default function RankBadge({ logCount, size = 'default' }) {
         <div>
           <p className={`font-bold ${rankInfo.textColor}`}>{rankInfo.rank} Tier</p>
           <p className="text-xs text-zinc-500">
-            {logCount >= 200 ? 'Master' : logCount >= 20 ? `${200 - logCount} to Gold` : `${20 - logCount} to Silver`}
+            {rankInfo.nextMilestone ? `${rankInfo.nextMilestone.count} to ${rankInfo.nextMilestone.tier}` : 'Maximum Rank'}
           </p>
         </div>
       </div>
