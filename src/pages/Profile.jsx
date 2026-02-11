@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Loader2, MapPin, LogOut, Sparkles, Hash, Calendar, Trash2, AlertTriangle } from 'lucide-react';
+import { Loader2, MapPin, LogOut, Sparkles, Hash, Calendar, Trash2, AlertTriangle, BarChart3 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -175,10 +175,36 @@ export default function Profile() {
           </motion.div>
         </div>
 
+        {/* View Statistics */}
+        {logs.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Link to={createPageUrl('Statistics')}>
+              <div className="bg-gradient-to-r from-emerald-500/10 to-teal-600/10 border border-emerald-500/20 rounded-xl p-4 hover:border-emerald-500/40 transition-all">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-emerald-500/20 rounded-lg flex items-center justify-center">
+                      <BarChart3 className="w-5 h-5 text-emerald-400" />
+                    </div>
+                    <div>
+                      <p className="text-white font-medium text-sm">View Statistics</p>
+                      <p className="text-zinc-400 text-xs">Charts and insights</p>
+                    </div>
+                  </div>
+                  <div className="text-emerald-400">→</div>
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+        )}
+
         {/* Stats */}
         {logs.length > 0 && (
           <div className="space-y-3">
-            <h3 className="text-zinc-400 text-sm font-medium px-1">Your Stats</h3>
+            <h3 className="text-zinc-400 text-sm font-medium px-1">Quick Stats</h3>
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

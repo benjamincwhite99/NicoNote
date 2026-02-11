@@ -51,6 +51,7 @@ import Feed from './pages/Feed';
 import LogEntry from './pages/LogEntry';
 import Friends from './pages/Friends';
 import Profile from './pages/Profile';
+import Statistics from './pages/Statistics';
 
 
 export const PAGES = {
@@ -58,6 +59,7 @@ export const PAGES = {
     "LogEntry": LogEntry,
     "Friends": Friends,
     "Profile": Profile,
+    "Statistics": Statistics,
 }
 
 export const pagesConfig = {
