@@ -8,8 +8,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Loader2, MapPin, Sparkles, Check, History, Zap } from 'lucide-react';
+import { Loader2, MapPin, Sparkles, Check, History, Zap, ChevronDown } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 
@@ -31,6 +41,16 @@ export default function LogEntry() {
     longitude: null,
     notes: ''
   });
+  const [strengthDrawerOpen, setStrengthDrawerOpen] = useState(false);
+  const [flavorDrawerOpen, setFlavorDrawerOpen] = useState(false);
+
+  const commonStrengths = [3, 6, 9, 12, 16, 20, 24, 30, 43, 50];
+  const commonFlavors = [
+    'Mint', 'Peppermint', 'Arctic Mint', 'Spearmint',
+    'Berry', 'Citrus', 'Coffee', 'Cola', 
+    'Wintergreen', 'Cinnamon', 'Vanilla', 'Apple',
+    'Mango', 'Melon', 'Licorice'
+  ];
 
   useEffect(() => {
     const init = async () => {
@@ -203,22 +223,128 @@ export default function LogEntry() {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label className="text-zinc-300">Strength (mg)</Label>
-              <Input
-                type="number"
-                value={formData.strength_mg}
-                onChange={(e) => setFormData({ ...formData, strength_mg: e.target.value })}
-                placeholder="e.g., 16"
-                className="bg-zinc-900 border-zinc-800 text-white placeholder:text-zinc-600 h-12 rounded-xl"
-              />
+              <Drawer open={strengthDrawerOpen} onOpenChange={setStrengthDrawerOpen}>
+                <DrawerTrigger asChild>
+                  <button
+                    type="button"
+                    className="w-full bg-zinc-900 border border-zinc-800 text-white placeholder:text-zinc-600 h-12 rounded-xl px-3 flex items-center justify-between select-none"
+                  >
+                    <span className={formData.strength_mg ? 'text-white' : 'text-zinc-600'}>
+                      {formData.strength_mg ? `${formData.strength_mg}mg` : 'Select strength'}
+                    </span>
+                    <ChevronDown className="w-4 h-4 text-zinc-500" />
+                  </button>
+                </DrawerTrigger>
+                <DrawerContent className="bg-zinc-900 border-zinc-800">
+                  <DrawerHeader>
+                    <DrawerTitle className="text-white">Select Strength</DrawerTitle>
+                    <DrawerDescription className="text-zinc-400">Choose nicotine strength in mg</DrawerDescription>
+                  </DrawerHeader>
+                  <div className="px-4 pb-4 max-h-[50vh] overflow-y-auto">
+                    <div className="grid grid-cols-3 gap-2">
+                      {commonStrengths.map((strength) => (
+                        <button
+                          key={strength}
+                          type="button"
+                          onClick={() => {
+                            setFormData({ ...formData, strength_mg: strength.toString() });
+                            setStrengthDrawerOpen(false);
+                          }}
+                          className={`h-12 rounded-xl font-medium transition-all select-none ${
+                            formData.strength_mg === strength.toString()
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
+                          }`}
+                        >
+                          {strength}mg
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-3">
+                      <Input
+                        type="number"
+                        placeholder="Custom strength"
+                        className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-600 h-12 rounded-xl"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && e.target.value) {
+                            setFormData({ ...formData, strength_mg: e.target.value });
+                            setStrengthDrawerOpen(false);
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <DrawerFooter>
+                    <DrawerClose asChild>
+                      <Button variant="outline" className="bg-zinc-800 border-zinc-700 text-zinc-300 hover:bg-zinc-700 select-none">
+                        Cancel
+                      </Button>
+                    </DrawerClose>
+                  </DrawerFooter>
+                </DrawerContent>
+              </Drawer>
             </div>
             <div className="space-y-2">
               <Label className="text-zinc-300">Flavor</Label>
-              <Input
-                value={formData.flavor}
-                onChange={(e) => setFormData({ ...formData, flavor: e.target.value })}
-                placeholder="e.g., Mint"
-                className="bg-zinc-900 border-zinc-800 text-white placeholder:text-zinc-600 h-12 rounded-xl"
-              />
+              <Drawer open={flavorDrawerOpen} onOpenChange={setFlavorDrawerOpen}>
+                <DrawerTrigger asChild>
+                  <button
+                    type="button"
+                    className="w-full bg-zinc-900 border border-zinc-800 text-white placeholder:text-zinc-600 h-12 rounded-xl px-3 flex items-center justify-between select-none"
+                  >
+                    <span className={formData.flavor ? 'text-white' : 'text-zinc-600'}>
+                      {formData.flavor || 'Select flavor'}
+                    </span>
+                    <ChevronDown className="w-4 h-4 text-zinc-500" />
+                  </button>
+                </DrawerTrigger>
+                <DrawerContent className="bg-zinc-900 border-zinc-800">
+                  <DrawerHeader>
+                    <DrawerTitle className="text-white">Select Flavor</DrawerTitle>
+                    <DrawerDescription className="text-zinc-400">Choose your snus flavor</DrawerDescription>
+                  </DrawerHeader>
+                  <div className="px-4 pb-4 max-h-[50vh] overflow-y-auto">
+                    <div className="grid grid-cols-2 gap-2">
+                      {commonFlavors.map((flavor) => (
+                        <button
+                          key={flavor}
+                          type="button"
+                          onClick={() => {
+                            setFormData({ ...formData, flavor });
+                            setFlavorDrawerOpen(false);
+                          }}
+                          className={`h-12 rounded-xl font-medium transition-all select-none ${
+                            formData.flavor === flavor
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
+                          }`}
+                        >
+                          {flavor}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-3">
+                      <Input
+                        placeholder="Custom flavor"
+                        className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-600 h-12 rounded-xl"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && e.target.value) {
+                            setFormData({ ...formData, flavor: e.target.value });
+                            setFlavorDrawerOpen(false);
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <DrawerFooter>
+                    <DrawerClose asChild>
+                      <Button variant="outline" className="bg-zinc-800 border-zinc-700 text-zinc-300 hover:bg-zinc-700 select-none">
+                        Cancel
+                      </Button>
+                    </DrawerClose>
+                  </DrawerFooter>
+                </DrawerContent>
+              </Drawer>
             </div>
           </div>
 
