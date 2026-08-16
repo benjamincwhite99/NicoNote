@@ -1,0 +1,32 @@
+{
+  "name": "UserProfile",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Reference to the User entity"
+    },
+    "username": {
+      "type": "string",
+      "description": "Unique username for friend discovery"
+    },
+    "avatar_url": {
+      "type": "string",
+      "description": "Profile picture URL"
+    },
+    "show_location_to_friends": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether to show city/location to friends"
+    },
+    "total_logs": {
+      "type": "number",
+      "default": 0,
+      "description": "Total number of snus logs"
+    }
+  },
+  "required": [
+    "user_id",
+    "username"
+  ]
+}

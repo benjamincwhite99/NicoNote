@@ -1,0 +1,42 @@
+{
+  "name": "SnusLog",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Reference to the User entity"
+    },
+    "brand": {
+      "type": "string",
+      "description": "Snus brand and product name"
+    },
+    "strength_mg": {
+      "type": "number",
+      "description": "Nicotine strength in mg"
+    },
+    "flavor": {
+      "type": "string",
+      "description": "Flavor profile"
+    },
+    "city": {
+      "type": "string",
+      "description": "City where consumed (optional)"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "Latitude coordinate (optional)"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "Longitude coordinate (optional)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional notes"
+    }
+  },
+  "required": [
+    "user_id",
+    "brand"
+  ]
+}
